@@ -1,36 +1,90 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AttachStamp v2
 
-## Getting Started
+Spring Boot + React 기반 [attachstamp](../attachstamp)를 **Docker 없이** 실행할 수 있도록 Next.js 풀스택으로 재구성한 프로젝트입니다.
 
-First, run the development server:
+- **프론트엔드**: Next.js App Router + React
+- **백엔드**: Next.js Route Handlers (`/api/*`)
+- **DB**: SQLite (`data/attachstamp.db`)
+- **파일 저장**: 로컬 디렉터리 (`storage/`)
 
-```bash
+## 로컬 실행
+
+```powershell
+cd attachstampv2
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+브라우저에서 `http://localhost:3000` 으로 접속합니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+초기 계정:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- 아이디: `admin`
+- 비밀번호: `admin1234`
+- 역할: `ADMIN`, `APPROVER`, `OPERATOR`, `VIEWER`
 
-## Learn More
+## 빌드
 
-To learn more about Next.js, take a look at the following resources:
+```powershell
+npm run build
+npm start
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 주요 API
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+기존 attachstamp와 동일한 경로를 사용합니다.
 
-## Deploy on Vercel
+- `POST /api/auth/login`
+- `GET /api/auth/me`
+- `POST /api/files`
+- `GET /api/files`
+- `POST /api/seals`
+- `GET /api/seals`
+- `POST /api/approvals`
+- `PATCH /api/approvals/{id}/state`
+- `GET /api/audit-logs`
+- `GET /api/health`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## attachstamp v1과의 차이
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| 항목 | attachstamp (v1) | attachstampv2 |
+|------|------------------|---------------|
+| 실행 | Docker Compose | `npm run dev` |
+| 백엔드 | Spring Boot | Next.js API Routes |
+| DB | PostgreSQL | SQLite |
+| 스토리지 | MinIO (S3) | 로컬 파일시스템 |
+| UI | Vite + React | Next.js |
+
+## 환경 변수
+
+`.env.local` (선택):
+
+```env
+JWT_SECRET=local-dev-secret-local-dev-secret-local-dev-secret
+```
+
+## 데이터 위치
+
+- SQLite DB: `data/attachstamp.db`
+- 업로드/날인 파일: `storage/`
+
+두 디렉터리는 `.gitignore`에 포함되어 있습니다.
+
+## 관인 샘플 이미지
+
+관인 등록 테스트용 PNG 샘플이 `public/samples/seals/` 에 있습니다.
+
+```powershell
+npm run samples:seals
+```
+
+| 파일 | 설명 |
+|------|------|
+| `01-gwanin-company.png` | 관인 - 법인/기관 원형 직인 |
+| `02-jigin-representative.png` | 직인 - 대표자 직인 |
+| `03-chingin-department.png` | 청인 - 부서/팀 직인 |
+| `04-jigin-finance.png` | 직인 - 재무/회계 직인 |
+| `05-gwanin-branch.png` | 관인 - 지사/지점 관인 |
+| `06-personal-name-seal.png` | 개인명의 인 - 담당자 인감 |
+
+브라우저 미리보기: `http://localhost:3000/samples/seals/01-gwanin-company.png`
